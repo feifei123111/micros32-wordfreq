@@ -40,8 +40,15 @@ function ranksBefore(a: Entry, b: Entry): boolean {
 }
 
 for (const [word, count] of counts) {
+  // Polish pass: reject against tenth place before allocating an Entry,
+  // so the common case (a word that never cracks the top ten) is free.
+  if (best.length === 10) {
+    const tenth = best[9];
+    if (count < tenth.count || (count === tenth.count && word > tenth.word)) {
+      continue;
+    }
+  }
   const candidate: Entry = { word, count };
-  if (best.length === 10 && !ranksBefore(candidate, best[9])) continue;
   let pos = best.length;
   while (pos > 0 && ranksBefore(candidate, best[pos - 1])) pos--;
   best.splice(pos, 0, candidate);
